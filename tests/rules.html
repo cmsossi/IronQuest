@@ -1,0 +1,7 @@
+<!doctype html><meta charset="utf-8"><title>Rule tests</title><style>body { font: 14px system-ui; margin: 20px; } pre { white-space: pre-wrap; }</style><h1>Rule tests</h1><pre id="out">Running...</pre>
+<script type="module">
+import { rules, pace, files, done, lines } from "./rules.js";
+const show = () => (document.getElementById("out").textContent = lines.join("\n"));
+for (const f of [rules, files, pace]) { try { await f(); } catch (e) { lines.push(`FAIL  ${f.name} stopped: ${e.stack}`); } show(); await new Promise((r) => setTimeout(r)); }
+done(); show(); window.finished = true;
+</script>

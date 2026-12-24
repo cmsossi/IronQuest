@@ -1,0 +1,14 @@
+<!doctype html><meta charset="utf-8"><title>Same results as the server version?</title>
+<style>body { font: 14px system-ui; margin: 20px; } iframe { display: none; } pre { white-space: pre-wrap; }</style>
+<h1>Replaying recorded play</h1><pre id="out">Running...</pre>
+<script type="module">
+// ?one=<file> replays one recording; without it, every recording runs at once in its own frame.
+const one = new URLSearchParams(location.search).get("one"), out = document.getElementById("out");
+if (one) { const { run } = await import("./parity.js"); try { parent.postMessage(await run(one, (t) => (out.textContent = t)), "*"); } catch (e) { parent.postMessage({ url: one, bad: ["stopped: " + (e.stack || e)] }, "*"); } }
+else {
+  const files = [1, 2, 3, 4, 5, 6].map((i) => `data/play${i}.json.gz`); window.results = [];
+  addEventListener("message", (e) => { results.push(e.data); results.sort((a, b) => a.url.localeCompare(b.url)); window.finished = results.length === files.length;
+    out.textContent = results.map((r) => `${r.bad.length ? "FAIL" : "PASS"}  ${r.url}: ${r.steps} of ${r.of} actions in ${r.seconds} s; ended in week ${r.week}, combat ${r.combat}, ${r.kills} kills${r.bad.map((b) => "\n      " + b).join("")}`).join("\n") + (window.finished ? (results.every((r) => !r.bad.length) ? "\nALL THE SAME" : "\nDIFFERENCES FOUND") : ""); });
+  for (const f of files) { const i = document.createElement("iframe"); i.src = "?one=" + encodeURIComponent(f); document.body.append(i); }
+}
+</script>
